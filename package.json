@@ -14,7 +14,11 @@
     "@supabase/supabase-js": "^2.57.4",
     "axios": "^1.14.0",
     "classnames": "^2.5.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.0",
+    "express": "^5.2.1",
     "firebase": "^12.11.0",
+    "firebase-admin": "^13.7.0",
     "framer-motion": "^12.38.0",
     "lucide-react": "^0.344.0",
     "react": "^18.3.1",
@@ -38,5 +42,18 @@
     "typescript": "^5.5.3",
     "typescript-eslint": "^8.3.0",
     "vite": "^5.4.2"
-  }
+  },
+  "description": "**DEVTrails 2026 Phase 1 Submission**",
+  "main": "eslint.config.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ArnavBansal01/guidewire.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ArnavBansal01/guidewire/issues"
+  },
+  "homepage": "https://github.com/ArnavBansal01/guidewire#readme"
 }
