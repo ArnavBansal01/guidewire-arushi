@@ -1,5 +1,5 @@
-import { Link, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   Check,
   Award,
@@ -10,7 +10,7 @@ import {
   Lock,
 } from "lucide-react";
 import { useUserProfile } from "../hooks/useUserProfile";
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 
 // City price multipliers based on operational costs and urban density
 const CITY_MULTIPLIERS: { [key: string]: number } = {
@@ -81,8 +81,6 @@ const getPlanHierarchy = (planId: string): number => {
 
 const Premium = () => {
   const { profile, loadingProfile } = useUserProfile();
-  const navigate = useNavigate();
-  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
 
   // Extract user data with fallbacks
   const city = profile?.city || "Unknown City";
@@ -103,20 +101,6 @@ const Premium = () => {
       premium: Math.round(BASE_PRICES.premium * cityMultiplier),
     };
   }, [cityMultiplier]);
-
-  // Get pricing summary for display
-  const pricingSummary = useMemo(() => {
-    const avgPrice = Math.round(
-      (dynamicPrices.basic + dynamicPrices.standard + dynamicPrices.premium) /
-        3,
-    );
-    const maxPrice = Math.max(
-      dynamicPrices.basic,
-      dynamicPrices.standard,
-      dynamicPrices.premium,
-    );
-    return { avgPrice, maxPrice };
-  }, [dynamicPrices]);
 
   // Determine plan action button text and state
   const getPlanButtonState = (planId: string) => {
@@ -481,11 +465,8 @@ const Premium = () => {
                               buttonState.enabled ? { scale: 0.95 } : {}
                             }
                             onClick={() => {
-                              if (
-                                buttonState.enabled &&
-                                buttonState.type === "purchase"
-                              ) {
-                                setSelectedPlanId(plan.id);
+                              if (!buttonState.enabled) {
+                                return;
                               }
                             }}
                             disabled={!buttonState.enabled}

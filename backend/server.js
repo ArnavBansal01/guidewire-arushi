@@ -1,11 +1,12 @@
-const express = require('express');
-const cors = require('cors');
-const axios = require('axios');
+const express = require("express");
+const cors = require("cors");
+const axios = require("axios");
+require("dotenv").config();
 
 // 🔥 IMPORT ADMIN ROUTES
 let adminRoutes;
 try {
-  adminRoutes = require('./routes/admin.routes');
+  adminRoutes = require("./routes/admin.routes");
   console.log("✅ Admin routes imported successfully");
 } catch (err) {
   console.error("❌ ERROR importing admin routes:", err.message);
@@ -13,20 +14,28 @@ try {
 
 const app = express();
 
-app.use(cors());
+const corsOrigins = process.env.CORS_ORIGINS
+  ? process.env.CORS_ORIGINS.split(",").map((origin) => origin.trim())
+  : [];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || corsOrigins.length === 0 || corsOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error("Not allowed by CORS"));
+    },
+  }),
+);
 app.use(express.json());
 
 console.log("🚀 Server file running");
 
-// 🔥 DIRECT TEST ROUTE (bypass everything)
-app.get("/api/admin/dashboard/summary", (req, res) => {
-  console.log("🔥 DIRECT ROUTE HIT");
-  res.send("DIRECT ROUTE WORKING ✅");
-});
-
 // 🔥 CONNECT ADMIN ROUTES (only if loaded)
 if (adminRoutes) {
-  app.use('/api/admin', adminRoutes);
+  app.use("/api/admin", adminRoutes);
   console.log("✅ Admin routes mounted at /api/admin");
 } else {
   console.log("❌ Admin routes NOT mounted");
@@ -46,15 +55,15 @@ function calculateIndianAQI(pm25) {
   return Math.round(400 + (pm25 - 250) * (100 / 130));
 }
 
-app.get('/', (req, res) => {
-  res.send('GigShield AI Risk Engine is running! 🚀');
+app.get("/", (req, res) => {
+  res.send("GigShield AI Risk Engine is running! 🚀");
 });
 
 app.get("/test", (req, res) => {
   res.send("Test working");
 });
 
-app.post('/api/calculate-premium', async (req, res) => {
+app.post("/api/calculate-premium", async (req, res) => {
   const { city, platform = "Zomato", deliveries = 20 } = req.body;
 
   if (!city) {
@@ -63,7 +72,7 @@ app.post('/api/calculate-premium', async (req, res) => {
 
   try {
     const geoRes = await axios.get(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`,
     );
 
     if (!geoRes.data.results || geoRes.data.results.length === 0) {
@@ -74,8 +83,12 @@ app.post('/api/calculate-premium', async (req, res) => {
     const lon = geoRes.data.results[0].longitude;
 
     const [weatherRes, aqiRes] = await Promise.all([
-      axios.get(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation&hourly=precipitation_probability`),
-      axios.get(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5`)
+      axios.get(
+        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation&hourly=precipitation_probability`,
+      ),
+      axios.get(
+        `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5`,
+      ),
     ]);
 
     const rainProb = weatherRes.data.hourly.precipitation_probability[0] || 0;
@@ -85,7 +98,7 @@ app.post('/api/calculate-premium', async (req, res) => {
     const indianAQI = calculateIndianAQI(rawPM25);
 
     let premium = 45;
-    let breakdown = [];
+    const breakdown = [];
     const cityLower = city.toLowerCase();
 
     if (FLOOD_PRONE_CITIES.includes(cityLower)) {
@@ -110,9 +123,8 @@ app.post('/api/calculate-premium', async (req, res) => {
       city,
       liveData: { temp, rainProb, aqi: indianAQI },
       finalPremium,
-      breakdown
+      breakdown,
     });
-
   } catch (error) {
     console.error("Error:", error.message);
     res.status(500).json({ error: "Failed to fetch data" });

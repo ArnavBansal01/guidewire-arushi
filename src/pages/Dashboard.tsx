@@ -17,8 +17,7 @@ import {
   mockPolicy, // Keeping mockPolicy for now until we build the checkout flow
 } from "../mockData";
 import { plans } from "../data/plans";
-
-const BACKEND_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+import { buildApiUrl } from "../services/api";
 
 type ParametricWindowData = {
   temp: number;
@@ -62,7 +61,7 @@ const Dashboard = () => {
     const fetchParametricWindow = async () => {
       setLoadingParametric(true);
       try {
-        const response = await fetch(`${BACKEND_URL}/api/calculate-premium`, {
+        const response = await fetch(buildApiUrl("/api/calculate-premium"), {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

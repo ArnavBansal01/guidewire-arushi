@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { cities } from "../mockData";
 import { plans } from "../data/plans";
 import { useUserProfile } from "../hooks/useUserProfile";
+import { buildApiUrl } from "../services/api";
 
 type BreakdownItem = {
   factor: string;
@@ -134,10 +135,7 @@ const Calculator = () => {
     setResult(null);
 
     try {
-      // THE MAGIC LINK: This pulls the URL from your .env file automatically!
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5000";
-
-      const response = await fetch(`${apiUrl}/api/calculate-premium`, {
+      const response = await fetch(buildApiUrl("/api/calculate-premium"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

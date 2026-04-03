@@ -9,11 +9,7 @@ const adminController = require("../controllers/admin.controller");
 router.get(
   "/dashboard/summary",
   verifyAdmin,
-  adminController.getDashboardSummary
+  adminController.getDashboardSummary,
 );
-router.get("/dashboard/summary", (req, res) => {
-  console.log("🔥 Dashboard route HIT");
-  res.send("Dashboard working");
-});
 
 module.exports = router;
